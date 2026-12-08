@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bot Garden</title>
+<style>
+  /*
+   * Bot Garden — Handcrafted Papercraft Diorama UI
+   * Four sunlit zones in one continuous village park scene, with animated paper standees walking across zones.
+   */
+  :root {
+    --paper-bg: #f3ecde;
+    --paper-card: #fbf6ea;
+    --paper-card-2: #f4ecdc;
+    --paper-sunk: #e8dec9;
+    --cut-edge: #5a3a28;
+    --cut-edge-soft: rgba(90, 58, 40, 0.30);
+    --cut-lit: #fffdf7;
+    --ink: #3c261b;
+    --ink-2: #5d4132;
+    --ink-3: #836655;
+    --ink-4: #a38979;
+    --shadow-paper: rgba(88, 52, 28, 0.18);
+
+    --rose: #d95a87;
+    --rose-ink: #9f2d59;
+    --rose-paper: #fae6ee;
+    --violet: #8c66c8;
+    --violet-ink: #5a3a91;
+    --violet-paper: #efe8fa;
+    --blue: #4f7ec9;
+    --blue-ink: #2c5496;
+    --blue-paper: #e6effa;
+    --sage: #4a8a6d;
+    --sage-ink: #2c624a;
+    --sage-paper: #e4f2ea;
+    --ochre: #c6853c;
+    --ochre-ink: #8e5618;
+    --ochre-paper: #f9eedc;
+  }
+
+  html.dark {
+    --paper-bg: #221d23;
+    --paper-card: #2e2730;
+    --paper-card-2: #28222a;
+    --paper-sunk: #1c181d;
+    --cut-edge: #d8c2a6;
+    --cut-edge-soft: rgba(216, 194, 166, 0.28);
+    --cut-lit: rgba(255, 248, 232, 0.16);
+    --ink: #f4ead8;
+    --ink-2: #dccdb8;
+    --ink-3: #b09f8d;
+    --ink-4: #8a7b6c;
+    --shadow-paper: rgba(0, 0, 0, 0.38);
+
+    --rose: #e8779e;
+    --rose-ink: #ffb0cc;
+    --rose-paper: rgba(232, 119, 158, 0.20);
+    --violet: #ad8ce6;
+    --violet-ink: #d5c1ff;
+    --violet-paper: rgba(173, 140, 230, 0.22);
+    --blue: #76a6ec;
+    --blue-ink: #a8cbff;
+    --blue-paper: rgba(118, 166, 236, 0.20);
+    --sage: #67b28f;
+    --sage-ink: #9be0be;
+    --sage-paper: rgba(103, 178, 143, 0.20);
+    --ochre: #e0a55e;
+    --ochre-ink: #f6c98e;
+    --ochre-paper: rgba(224, 165, 94, 0.20);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background-color: var(--paper-bg);
+    background-image:
+      radial-gradient(rgba(90, 58, 40, 0.045) 0.75px, transparent 0.75px),
+      radial-gradient(rgba(255, 252, 244, 0.35) 0.75px, transparent 0.75px);
+    background-size: 16px 16px, 22px 22px;
+    background-position: 0 0, 7px 9px;
+    color: var(--ink);
+    font: 12px/1.42 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .torn-ribbon {
+    width: 100%;
+    height: 10px;
+    flex-shrink: 0;
+    display: block;
+    filter: drop-shadow(0 2px 2px var(--shadow-paper));
+    z-index: 25;
+  }
+
+  header {
+    background: var(--paper-card);
+    border-bottom: 1.5px solid var(--cut-edge-soft);
+    box-shadow: inset 0 1px 0 var(--cut-lit), 0 3px 8px var(--shadow-paper);
+    padding: 7px 10px 8px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .head-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .live-stamp {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--sage);
+    border: 1.2px solid var(--cut-edge);
+    box-shadow: 0 0 0 0 rgba(74, 138, 109, 0.45);
+    animation: pulse-dot 2.4s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse-dot {
+    0%   { box-shadow: 0 0 0 0 rgba(74, 138, 109, 0.45); }
+    70%  { box-shadow: 0 0 0 6px rgba(74, 138, 109, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(74, 138, 109, 0); }
+  }
+  h1 {
+    font-size: 13px;
+    font-weight: 850;
+    margin: 0;
+    letter-spacing: 0.02em;
+  }
+  .head-sub {
+    font-size: 10px;
+    color: var(--ink-4);
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .paper-icon-btn {
+    border: 1.3px solid var(--cut-edge-soft);
+    background: var(--paper-card-2);
+    color: var(--ink-2);
+    height: 23px;
+    min-width: 23px;
+    padding: 0 5px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: inset 1px 1px 0 var(--cut-lit), 1.5px 2px 0 var(--shadow-paper);
+    transition: transform 0.12s;
+  }
+  .paper-icon-btn:hover { transform: translateY(-1px); border-color: var(--cut-edge); }
+  .paper-icon-btn.active-sound { background: var(--ochre-paper); border-color: var(--ochre); }
+  .paper-icon-btn.spinning svg { animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .head-bar-2 {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px;
+    flex-wrap: wrap;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--paper-sunk);
+    border: 1.2px solid var(--cut-edge-soft);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 10.5px;
+    font-weight: 750;
+    padding: 2.5px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--paper-card);
+    color: var(--ink);
+    border-color: var(--cut-edge-soft);
+    box-shadow: inset 1px 1px 0 var(--cut-lit), 1px 1.5px 0 var(--shadow-paper);
+  }
+
+  .stat-chips {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6.5px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 750;
+    border: 1.2px solid var(--cut-edge-soft);
+    background: var(--paper-card-2);
+    color: var(--ink-2);
+    cursor: default;
+    box-shadow: inset 1px 1px 0 var(--cut-lit), 1px 1.5px 0 var(--shadow-paper);
+  }
+  .stat-chip .dot { width: 5.5px; height: 5.5px; border-radius: 999px; border: 1px solid var(--cut-edge); }
+  .stat-chip.c-review { background: var(--rose-paper); border-color: rgba(217, 90, 135, 0.5); color: var(--rose-ink); }
+  .stat-chip.c-review .dot { background: var(--rose); }
+  .stat-chip.c-viewed { background: var(--violet-paper); border-color: rgba(140, 102, 200, 0.5); color: var(--violet-ink); }
+  .stat-chip.c-viewed .dot { background: var(--violet); }
+  .stat-chip.c-work { background: var(--blue-paper); border-color: rgba(79, 126, 201, 0.5); color: var(--blue-ink); }
+  .stat-chip.c-work .dot { background: var(--blue); }
+  .stat-chip.c-idle { background: var(--sage-paper); border-color: rgba(74, 138, 109, 0.45); color: var(--sage-ink); }
+  .stat-chip.c-idle .dot { background: var(--sage); }
+
+  main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 9px 9px 26px;
+  }
+  main::-webkit-scrollbar { width: 5px; }
+  main::-webkit-scrollbar-thumb { background: var(--cut-edge-soft); border-radius: 99px; }
+
+  .world-shell {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .world-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4.25;
+    min-height: min(650px, calc(100vh - 116px));
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid var(--cut-edge);
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 250, 238, 0.52),
+      3px 5px 0 var(--shadow-paper),
+      0 8px 22px var(--shadow-paper);
+    background: #e6ddc8;
+    perspective: 1000px;
+  }
+  @media (min-width: 600px) {
+    .world-stage {
+      aspect-ratio: 3 / 3.85;
+      min-height: 640px;
+    }
+  }
+
+  .world-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('./assets/bg-world.jpg');
+    background-size: cover;
+    background-position: center center;
+    z-index: 0;
+  }
+  .world-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 48%, rgba(255, 250, 238, 0) 58%, rgba(84, 52, 28, 0.19) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .zone-sign {
+    position: absolute;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2.5px 8px;
+    border-radius: 7px;
+    background: rgba(251, 246, 234, 0.93);
+    border: 1.4px solid var(--cut-edge);
+    box-shadow: inset 1px 1px 0 var(--cut-lit), 2px 2.5px 0 rgba(74, 42, 20, 0.24);
+    font-size: 10.5px;
+    font-weight: 850;
+    color: var(--ink);
+    user-select: none;
+  }
+  .zone-sign .z-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    border: 1.1px solid var(--cut-edge);
+    flex-shrink: 0;
+  }
+  .zone-sign .z-cnt {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+  .zone-sign .z-mini-btn {
+    border: 1px solid var(--cut-edge-soft);
+    background: var(--paper-card-2);
+    color: var(--ink-2);
+    font-size: 9.5px;
+    font-weight: 750;
+    padding: 0.5px 5.5px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 2px;
+    transition: all 0.12s;
+  }
+  .zone-sign .z-mini-btn:hover {
+    background: var(--rose-paper);
+    color: var(--rose-ink);
+    border-color: var(--cut-edge);
+  }
+  .sign-review { top: 2.0%; left: 2.6%; }
+  .sign-review .z-dot { background: var(--rose); }
+  .sign-viewed { top: 2.0%; right: 2.6%; }
+  .sign-viewed .z-dot { background: var(--violet); }
+  .sign-work   { top: 34.0%; left: 2.6%; }
+  .sign-work .z-dot { background: var(--blue); }
+  .sign-idle   { top: 65.8%; left: 2.6%; }
+  .sign-idle .z-dot { background: var(--sage); }
+
+  .zone-empty-hint {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    background: rgba(251, 246, 234, 0.82);
+    border: 1.2px dashed rgba(90, 58, 40, 0.42);
+    color: var(--ink-2);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 7px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  #actorLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .map-actor {
+    position: absolute;
+    transform: translate(-50%, -86%);
+    width: 82px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    transition: left 1.25s cubic-bezier(0.36, 0.08, 0.25, 1), top 1.25s cubic-bezier(0.36, 0.08, 0.25, 1);
+    will-change: left, top;
+  }
+  .map-actor:hover { z-index: 950 !important; }
+  .map-actor:hover .actor-inner { transform: translateY(-3px) scale(1.04); }
+
+  .actor-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.16s ease;
+    padding-top: 19px;
+    width: 100%;
+  }
+
+  .actor-tag {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 9px;
+    font-weight: 850;
+    padding: 1.5px 6px;
+    border-radius: 6px;
+    border: 1.2px solid var(--cut-edge);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45), 1.5px 2px 0 rgba(74, 42, 20, 0.22);
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    pointer-events: none;
+  }
+  .tag-decision {
+    background: var(--rose);
+    color: #fffdf7;
+    animation: tag-hop 1.4s ease-in-out infinite;
+  }
+  .tag-review {
+    background: #fbf6ea;
+    color: var(--rose-ink);
+    animation: tag-float 2.2s ease-in-out infinite;
+  }
+  .tag-viewed {
+    background: #f3ecfc;
+    color: var(--violet-ink);
+  }
+  .tag-working {
+    background: #e8f1fc;
+    color: var(--blue-ink);
+  }
+  .tag-working.warn {
+    background: var(--ochre-paper);
+    color: var(--ochre-ink);
+  }
+  .tag-idle {
+    background: rgba(251, 246, 234, 0.92);
+    color: var(--ink-2);
+    animation: tag-float 2.8s ease-in-out infinite;
+  }
+  .tag-walking {
+    background: var(--ochre-paper);
+    color: var(--ink);
+  }
+
+  @keyframes tag-float {
+    0%, 100% { transform: translate(-50%, 0); }
+    50%      { transform: translate(-50%, -2.5px); }
+  }
+  @keyframes tag-hop {
+    0%, 100% { transform: translate(-50%, 0) scale(1); }
+    50%      { transform: translate(-50%, -4px) scale(1.06); }
+  }
+
+  .quick-check {
+    position: absolute;
+    top: 17px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1.3px solid var(--cut-edge);
+    background: var(--sage);
+    color: #fffdf7;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 8;
+    opacity: 0.86;
+    box-shadow: 1.5px 1.5px 0 rgba(74, 42, 20, 0.25);
+    padding: 0;
+    transition: transform 0.13s, opacity 0.13s;
+  }
+  .map-actor:hover .quick-check { opacity: 1; transform: scale(1.14); }
+
+  .sprite-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sprite-flip {
+    display: flex;
+    justify-content: center;
+    transition: transform 0.2s ease;
+  }
+  .map-actor[data-facing="left"] .sprite-flip { transform: scaleX(-1); }
+  .standee-img {
+    height: 56px;
+    width: auto;
+    display: block;
+    position: relative;
+    z-index: 3;
+    filter: drop-shadow(2.5px 2.5px 1.2px rgba(82, 48, 24, 0.30));
+    transform-origin: bottom center;
+  }
+  .map-actor[data-zone="idle"] .standee-img { height: 50px; }
+  @media (min-width: 600px) {
+    .standee-img { height: 66px; }
+    .map-actor[data-zone="idle"] .standee-img { height: 60px; }
+  }
+
+  .map-actor[data-zone="review"] .standee-img { animation: rock-wait 2.6s ease-in-out infinite; }
+  .map-actor[data-zone="review"][data-decision="1"] .standee-img { animation: eager-hop 1.4s ease-in-out infinite; }
+  .map-actor[data-zone="viewed"] .standee-img { animation: calm-sway 3.6s ease-in-out infinite; }
+  .map-actor[data-zone="working"] .standee-img { animation: work-bustle 0.78s ease-in-out infinite; }
+  .map-actor[data-zone="idle"] .standee-img { animation: lazy-breathe 3.8s ease-in-out infinite; }
+  .map-actor.is-walking .standee-img { animation: paper-walk 0.34s ease-in-out infinite !important; }
+
+  @keyframes rock-wait {
+    0%, 100% { transform: rotate(-1.8deg); }
+    50%      { transform: rotate(1.8deg) translateY(-1.5px); }
+  }
+  @keyframes eager-hop {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    40%      { transform: translateY(-5px) rotate(-2.5deg); }
+    70%      { transform: translateY(0) rotate(1.5deg); }
+  }
+  @keyframes calm-sway {
+    0%, 100% { transform: rotate(-1deg); }
+    50%      { transform: rotate(1deg); }
+  }
+  @keyframes work-bustle {
+    0%, 100% { transform: translateY(0) rotate(-1.6deg) scaleX(1); }
+    50%      { transform: translateY(-3px) rotate(1.8deg) scaleX(1.02); }
+  }
+  @keyframes lazy-breathe {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50%      { transform: translateY(-1.2px) scaleY(1.02); }
+  }
+  @keyframes paper-walk {
+    0%   { transform: translateY(0) rotate(-5.5deg); }
+    25%  { transform: translateY(-5.5px) rotate(0deg); }
+    50%  { transform: translateY(0) rotate(5.5deg); }
+    75%  { transform: translateY(-5.5px) rotate(0deg); }
+    100% { transform: translateY(0) rotate(-5.5deg); }
+  }
+
+  .cast-shadow {
+    width: 40px;
+    height: 9px;
+    margin-top: -6px;
+    margin-left: 11px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(88, 52, 26, 0.34) 0%, rgba(88, 52, 26, 0) 74%);
+    transform: skewX(-30deg);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .work-confetti {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .c-bit {
+    width: 6px;
+    height: 6px;
+    border-radius: 1.5px;
+    border: 1px solid var(--cut-edge);
+    background: #f6c453;
+    animation: bit-flutter 1.5s ease-in-out infinite;
+  }
+  .c-bit:nth-child(2) { background: #e8779e; animation-delay: 0.45s; }
+  .c-bit:nth-child(3) { background: #76a6ec; animation-delay: 0.9s; }
+  @keyframes bit-flutter {
+    0%   { opacity: 0; transform: translateY(6px) rotate(0deg) scaleX(1); }
+    45%  { opacity: 1; transform: translateY(-2px) rotate(24deg) scaleX(0.55); }
+    100% { opacity: 0; transform: translateY(-10px) rotate(50deg) scaleX(1); }
+  }
+
+  .sub-helper-mini {
+    position: absolute;
+    right: -14px;
+    bottom: 4px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sub-helper-mini img {
+    height: 36px;
+    width: auto;
+    filter: drop-shadow(2px 2px 1px rgba(82, 48, 24, 0.28));
+    animation: work-bustle 0.65s ease-in-out infinite reverse;
+  }
+
+  .actor-plate {
+    margin-top: 1px;
+    width: 78px;
+    background: rgba(251, 246, 234, 0.95);
+    border: 1.3px solid var(--cut-edge);
+    border-radius: 7px;
+    padding: 2px 4px 2.5px;
+    text-align: center;
+    box-shadow: inset 1px 1px 0 var(--cut-lit), 1.5px 2px 0 rgba(74, 42, 20, 0.24);
+    z-index: 4;
+  }
+  .map-actor[data-zone="idle"] .actor-plate { width: 68px; }
+  @media (min-width: 600px) {
+    .map-actor, .actor-plate { width: 90px; }
+    .map-actor[data-zone="idle"] .actor-plate { width: 80px; }
+  }
+  .map-actor.selected .actor-plate {
+    background: var(--rose-paper);
+    border-color: var(--rose);
+    box-shadow: 0 0 0 2px rgba(217, 90, 135, 0.30), 2px 2.5px 0 rgba(74, 42, 20, 0.26);
+  }
+  .map-actor.is-active-ws .actor-plate {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(79, 126, 201, 0.30), 2px 2.5px 0 rgba(74, 42, 20, 0.24);
+  }
+  .plate-bot {
+    font-size: 9.5px;
+    font-weight: 850;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.22;
+  }
+  .plate-chat {
+    font-size: 8.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+
+  .walk-puff {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(251, 246, 234, 0.9);
+    border: 1px solid rgba(90, 58, 40, 0.35);
+    pointer-events: none;
+    z-index: 5;
+    transform: translate(-50%, -50%);
+    animation: puff-fade 0.65s ease-out forwards;
+  }
+  @keyframes puff-fade {
+    0%   { opacity: 0.9; transform: translate(-50%, -50%) scale(0.6); }
+    100% { opacity: 0; transform: translate(-50%, -120%) scale(1.5); }
+  }
+
+  .note-sheet {
+    margin-top: 9px;
+    background: var(--paper-card);
+    border: 1.6px solid var(--cut-edge);
+    border-radius: 11px;
+    padding: 9px 10px;
+    box-shadow: inset 1.5px 1.5px 0 var(--cut-lit), 2.5px 3.5px 0 var(--shadow-paper);
+    animation: sheet-in 0.22s ease-out;
+  }
+  @keyframes sheet-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .sheet-head { display: flex; align-items: center; gap: 8px; }
+  .sheet-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--paper-card-2);
+    border: 1.2px solid var(--cut-edge);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .sheet-avatar img { height: 34px; width: auto; margin-top: 3px; }
+  .sheet-meta { min-width: 0; flex: 1; }
+  .sheet-title {
+    font-size: 11.5px;
+    font-weight: 850;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet-sub { font-size: 10px; color: var(--ink-3); margin-top: 1px; }
+  .sheet-close {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 6px;
+  }
+  .sheet-close:hover { background: var(--paper-sunk); color: var(--ink); }
+  .sheet-body {
+    margin-top: 7px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    background: var(--paper-card-2);
+    border: 1.2px dashed var(--cut-edge-soft);
+    border-radius: 8px;
+    padding: 6px 8px;
+    word-break: break-word;
+  }
+  .sheet-actions { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .btn-paper {
+    border: 1.3px solid var(--cut-edge);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35), 1.5px 2px 0 var(--shadow-paper);
+    transition: transform 0.12s;
+  }
+  .btn-paper:hover { transform: translateY(-1px); }
+  .btn-jump {
+    flex: 1;
+    background: linear-gradient(125deg, #d95a87, #8c66c8 55%, #4f7ec9);
+    color: #fffdf7;
+  }
+  .btn-reopen { background: var(--rose-paper); color: var(--rose-ink); }
+  .btn-archive { background: var(--sage); color: #fffdf7; }
+
+  .list-section { margin-bottom: 13px; }
+  .list-sec-head {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink-2);
+    margin: 4px 2px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .paper-btn {
+    border: 1.2px solid var(--cut-edge-soft);
+    background: var(--paper-card);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 750;
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 1.5px 1.5px 0 var(--shadow-paper);
+  }
+  .paper-btn:hover { border-color: var(--cut-edge); background: var(--rose-paper); color: var(--rose-ink); }
+  .list-card {
+    background: var(--paper-card);
+    border: 1.3px solid var(--cut-edge-soft);
+    border-radius: 10px;
+    padding: 7px 9px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    box-shadow: inset 1px 1px 0 var(--cut-lit), 2px 2px 0 var(--shadow-paper);
+    transition: transform 0.12s, border-color 0.12s;
+  }
+  .list-card .paper-btn { flex-shrink: 0; white-space: nowrap; }
+  .list-card:hover { border-color: var(--cut-edge); transform: translateY(-1px); }
+  .list-card.c-review { border-left: 4px solid var(--rose); }
+  .list-card.c-viewed { border-left: 4px solid var(--violet); }
+  .list-card.c-work { border-left: 4px solid var(--blue); }
+  .list-card.c-cleared { opacity: 0.82; }
+  .list-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--paper-card-2);
+    border: 1.2px solid var(--cut-edge-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .list-avatar img { height: 34px; width: auto; margin-top: 3px; }
+  .list-main { min-width: 0; flex: 1; }
+  .list-top { display: flex; align-items: center; gap: 5px; }
+  .list-bot { font-size: 11.5px; font-weight: 800; color: var(--ink); }
+  .list-chat { font-size: 10.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-snip { font-size: 10px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-time { font-size: 9.5px; color: var(--ink-4); margin-left: auto; flex-shrink: 0; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    transform: translate(-50%, 16px);
+    background: var(--ink);
+    color: #fbf6ea;
+    border: 1.4px solid #d8c2a6;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 8px;
+    box-shadow: 2px 4px 12px rgba(42, 24, 14, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 999;
+    max-width: 92%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+  <svg class="torn-ribbon" viewBox="0 0 600 11" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="tornGrad" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#e3739b"/>
+        <stop offset="50%" stop-color="#9b7bd4"/>
+        <stop offset="100%" stop-color="#5d8fd6"/>
+      </linearGradient>
+    </defs>
+    <path d="M0,0 L600,0 L600,7.5 L572,9.2 L540,6.8 L508,9.5 L474,7.2 L441,9.0 L405,6.9 L368,9.4 L334,7.3 L296,9.1 L262,6.6 L224,9.3 L188,7.0 L152,9.4 L118,7.1 L82,9.2 L44,6.9 L14,9.0 L0,7.4 Z" fill="url(#tornGrad)"/>
+  </svg>
+
+  <header>
+    <div class="head-row">
+      <span class="live-stamp"></span>
+      <h1>Bot Garden</h1>
+      <span class="head-sub" id="clockText">Syncing…</span>
+      <button class="paper-icon-btn" id="soundBtn" title="Toggle paper sound">🔇</button>
+      <button class="paper-icon-btn" id="refreshBtn" title="Refresh">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+    </div>
+    <div class="head-bar-2">
+      <div class="seg" role="tablist">
+        <button class="seg-btn active" id="tabScene" type="button">Garden</button>
+        <button class="seg-btn" id="tabList" type="button">Details</button>
+      </div>
+      <div class="stat-chips">
+        <span class="stat-chip c-review"><span class="dot"></span><span id="lblStatReview">Review</span> <b id="cntReview">0</b></span>
+        <span class="stat-chip c-viewed"><span class="dot"></span><span id="lblStatViewed">Viewed</span> <b id="cntViewed">0</b></span>
+        <span class="stat-chip c-work"><span class="dot"></span><span id="lblStatWork">Active</span> <b id="cntWork">0</b></span>
+        <span class="stat-chip c-idle"><span class="dot"></span><span id="lblStatIdle">Idle</span> <b id="cntIdle">0</b></span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="world-shell" id="sceneRoot">
+      <div class="world-stage" id="worldStage">
+        <div class="world-bg"></div>
+        <div class="world-vignette"></div>
+
+        <div class="zone-sign sign-review">
+          <span class="z-dot"></span><span id="lblZoneReview">To Review</span><span class="z-cnt" id="zCntReview">0</span>
+          <button class="z-mini-btn" id="btnAckAllReview" type="button" style="display:none">Archive</button>
+        </div>
+        <div class="zone-sign sign-viewed">
+          <span class="z-dot"></span><span id="lblZoneViewed">Reviewed</span><span class="z-cnt" id="zCntViewed">0</span>
+          <button class="z-mini-btn" id="btnClearViewed" type="button" style="display:none">Clear</button>
+        </div>
+        <div class="zone-sign sign-work">
+          <span class="z-dot"></span><span id="lblZoneWork">Workshop</span><span class="z-cnt" id="zCntWork">0</span>
+        </div>
+        <div class="zone-sign sign-idle">
+          <span class="z-dot"></span><span id="lblZoneIdle">Picnic Lawn</span><span class="z-cnt" id="zCntIdle">0</span>
+        </div>
+
+        <div id="emptyHints"></div>
+        <div id="actorLayer"></div>
+      </div>
+      <div id="noteHost"></div>
+    </div>
+    <div id="listRoot" style="display:none"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const orca = window.orca || window.parent?.orca || null
+  const $ = (id) => document.getElementById(id)
+  const params = new URLSearchParams(window.location.search)
+
+  const langParam = params.get('lang')
+  const IS_ZH = langParam
+    ? langParam.toLowerCase().startsWith('zh')
+    : String(orca?.locale || navigator.language || 'en').toLowerCase().startsWith('zh')
+  document.documentElement.lang = IS_ZH ? 'zh-CN' : 'en'
+
+  const T = IS_ZH
+    ? {
+        syncing: '同步中…',
+        reconnecting: '重连中…',
+        tabScene: '花园实景',
+        tabList: '对话明细',
+        statReview: '待阅',
+        statViewed: '已看',
+        statWork: '干活',
+        statIdle: '摸鱼',
+        zoneReview: '待审阅',
+        zoneViewed: '已看备忘',
+        zoneWork: '热火工坊',
+        zoneIdle: '阳光草坪 · 摸鱼',
+        ackAll: '全归档',
+        clear: '清空',
+        emptyReview: '☕ 暂无未读汇报',
+        emptyViewed: '🌿 看过的会停这儿',
+        emptyWork: '✨ 工坊空闲，随时派活',
+        emptyIdle: '🔥 全员都有事在忙！',
+        walkReview: '🏃 来汇报',
+        walkViewed: '🚶 已看过',
+        walkWork: '⚡ 干活去',
+        walkIdle: '🌿 摸鱼去',
+        tagDecision: '❗ 待拍板',
+        tagReview: '✉️ 待阅',
+        tagViewed: '👀 已看',
+        homeChat: '主对话',
+        justNow: '刚刚',
+        soundOn: '🔊 已开启翻纸与脚步轻音效',
+        soundOff: '🔇 已静音',
+        jumping: (l) => `↗ 正在切到「${l}」…`,
+        jumpedViewed: (l) => `↗ 已切到「${l}」，小人走去已看备忘坪啦`,
+        jumped: (l) => `↗ 已跳转到「${l}」`,
+        jumpFail: (e) => `跳转失败：${e}`,
+        archived: (l) => `✓ 已归档「${l}」，小人回草坪休息啦`,
+        clearedViewed: '✓ 已清空备忘区，空闲小人走去晒太阳啦',
+        clearedReviews: '✓ 已归档全部待审阅对话',
+        reopened: (l) => `↩ 「${l}」走回待审阅亭啦`,
+        tipReview: '点击直跳该对话，并移到「已看备忘坪」',
+        tipViewed: '没下一步的话，切走约 45 秒或静置 3 分钟会自动回草坪摸鱼（点 ✓ 立刻放行）',
+        tipWork: '干活中 · 点击直跳该对话',
+        tipIdle: '阳光草坪摸鱼中 · 点击叫醒并跳到主对话',
+        sheetDecision: '❗ 待拍板',
+        sheetReview: '✉️ 待审阅',
+        sheetViewed: '👀 已看备忘（无新动作将自动回草坪摸鱼，点 ✓ 可立刻放行）',
+        sheetWork: (d) => `⚡ 干活中 · ${d}`,
+        sheetIdle: '🌿 阳光草坪摸鱼中',
+        btnJump: '↗ 前往这条对话',
+        btnReopen: '↩ 标回待阅',
+        btnArchive: '✓ 归档回草坪',
+        secReview: (n) => `✉️ 待审阅 / 待拍板（${n}）`,
+        secViewed: (n) => `👀 已看备忘（打开过暂没下一步：${n}）`,
+        secWork: (n) => `⚡ 正在干活（${n}）`,
+        secCleared: '✓ 最近已归档（48 小时内）',
+        noReview: '暂无未读待审阅对话',
+        noViewed: '暂无已看备忘对话',
+        noWork: '目前没有正在干活的对话',
+        noCleared: '暂无最近归档对话',
+        lArchive: '✓ 归档',
+        lClearViewed: '清空回草坪',
+        lReopen: '↩ 待阅',
+        lAgain: '↩ 再看',
+        ackTitle: '彻底归档（送小人回草坪休息）'
+      }
+    : {
+        syncing: 'Syncing…',
+        reconnecting: 'Reconnecting…',
+        tabScene: 'Garden',
+        tabList: 'Details',
+        statReview: 'Review',
+        statViewed: 'Viewed',
+        statWork: 'Active',
+        statIdle: 'Idle',
+        zoneReview: 'To Review',
+        zoneViewed: 'Reviewed',
+        zoneWork: 'Workshop',
+        zoneIdle: 'Picnic Lawn',
+        ackAll: 'Archive all',
+        clear: 'Clear',
+        emptyReview: '☕ All caught up',
+        emptyViewed: '🌿 Reviewed chats pause here',
+        emptyWork: '✨ Workshop ready for tasks',
+        emptyIdle: '🔥 Everyone is busy!',
+        walkReview: '🏃 Reporting',
+        walkViewed: '🚶 Viewed',
+        walkWork: '⚡ To work',
+        walkIdle: '🌿 Break time',
+        tagDecision: '❗ Decide',
+        tagReview: '✉️ Review',
+        tagViewed: '👀 Viewed',
+        homeChat: 'Home',
+        justNow: 'now',
+        soundOn: '🔊 Paper & footstep foley enabled',
+        soundOff: '🔇 Muted',
+        jumping: (l) => `↗ Opening "${l}"…`,
+        jumpedViewed: (l) => `↗ Opened "${l}" — moved to Reviewed`,
+        jumped: (l) => `↗ Opened "${l}"`,
+        jumpFail: (e) => `Jump failed: ${e}`,
+        archived: (l) => `✓ Archived "${l}"`,
+        clearedViewed: '✓ Cleared reviewed memos',
+        clearedReviews: '✓ Archived all unread items',
+        reopened: (l) => `↩ Moved "${l}" back to Review`,
+        tipReview: 'Click to jump straight to this chat & move to Reviewed',
+        tipViewed: 'Auto-returns to the picnic lawn after 45s away or 3m idle (click ✓ now)',
+        tipWork: 'Working · Click to jump to this conversation',
+        tipIdle: 'Relaxing on the lawn · Click to open Home chat',
+        sheetDecision: '❗ Needs decision',
+        sheetReview: '✉️ Unread finished reply',
+        sheetViewed: '👀 Reviewed memo (auto-returns to lawn when idle)',
+        sheetWork: (d) => `⚡ Working · ${d}`,
+        sheetIdle: '🌿 Relaxing on the picnic lawn',
+        btnJump: '↗ Open this chat',
+        btnReopen: '↩ Mark unread',
+        btnArchive: '✓ Send to lawn',
+        secReview: (n) => `✉️ To Review / Decide (${n})`,
+        secViewed: (n) => `👀 Reviewed Memos (${n})`,
+        secWork: (n) => `⚡ Active Workshop (${n})`,
+        secCleared: '✓ Recently Archived (48h)',
+        noReview: 'No unread replies waiting',
+        noViewed: 'No reviewed memos',
+        noWork: 'No active conversations right now',
+        noCleared: 'No recently archived chats',
+        lArchive: '✓ Done',
+        lClearViewed: 'Clear to lawn',
+        lReopen: '↩ Unread',
+        lAgain: '↩ Review',
+        ackTitle: 'Archive & send back to picnic lawn'
+      }
+
+  // Apply static i18n text
+  $('clockText').textContent = T.syncing
+  $('tabScene').textContent = T.tabScene
+  $('tabList').textContent = T.tabList
+  $('lblStatReview').textContent = T.statReview
+  $('lblStatViewed').textContent = T.statViewed
+  $('lblStatWork').textContent = T.statWork
+  $('lblStatIdle').textContent = T.statIdle
+  $('lblZoneReview').textContent = T.zoneReview
+  $('lblZoneViewed').textContent = T.zoneViewed
+  $('lblZoneWork').textContent = T.zoneWork
+  $('lblZoneIdle').textContent = T.zoneIdle
+  $('btnAckAllReview').textContent = T.ackAll
+  $('btnClearViewed').textContent = T.clear
+
+  // Universal role-based + deterministic standee assignment (works cleanly for any Orca user worldwide)
+  const ROLE_MATCHERS = [
+    [/client|cust|sales|crm|support|partner|客户|销售|客服|跟客/i, './assets/chars/client.png'],
+    [/video|clip|cut|film|media|montage|视频|剪辑|导演|影视/i, './assets/chars/video.png'],
+    [/ad\b|ads|brand|design|art|creative|marketing|广告|设计|创意|品牌/i, './assets/chars/ad.png'],
+    [/web|dev|code|site|infra|ops-eng|devops|bug|pr\b|eng|运维|开发|网站|工程|代码/i, './assets/chars/web.png'],
+    [/story|novel|book|tale|fiction|comic|绘本|故事|小说|童话/i, './assets/chars/story.png'],
+    [/live|stream|host|cast|anchor|broadcast|直播|主播|演播/i, './assets/chars/live.png'],
+    [/ceo|exec|founder|boss|finance|biz|chief|总裁|老板|财务|决策/i, './assets/chars/ceo.png'],
+    [/edit|write|writer|copy|blog|content|draft|编辑|文案|写|内容|稿/i, './assets/chars/editor.png'],
+    [/ops|manager|manage|coord|plan|pm\b|admin|管家|运营|统筹|调度/i, './assets/chars/ops.png'],
+    [/advisor|brain|think|assist|guide|research|银银|大脑|助手|顾问|研究/i, './assets/chars/advisor.png']
+  ]
+  const ALL_STANDEES = [
+    './assets/chars/advisor.png',
+    './assets/chars/editor.png',
+    './assets/chars/ops.png',
+    './assets/chars/video.png',
+    './assets/chars/ad.png',
+    './assets/chars/web.png',
+    './assets/chars/story.png',
+    './assets/chars/live.png',
+    './assets/chars/ceo.png',
+    './assets/chars/client.png',
+    './assets/chars/default.png'
+  ]
+  const HELPER_SPRITE = './assets/chars/helper.png'
+
+  function spriteFor(botName) {
+    const name = String(botName || '').trim()
+    if (!name) return './assets/chars/default.png'
+    for (const [re, path] of ROLE_MATCHERS) {
+      if (re.test(name)) return path
+    }
+    let h = 0
+    for (let i = 0; i < name.length; i += 1) h = (h * 31 + name.charCodeAt(i)) >>> 0
+    return ALL_STANDEES[h % ALL_STANDEES.length]
+  }
+
+  let soundOn = false
+  let audioCtx = null
+  function playPaperSound(kind = 'tap') {
+    if (!soundOn) return
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return
+      if (!audioCtx) audioCtx = new AC()
+      const now = audioCtx.currentTime
+      const hits = kind === 'walk' ? [0, 0.16] : [0]
+      for (const offset of hits) {
+        const dur = kind === 'ack' ? 0.1 : 0.065
+        const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate)
+        const data = buf.getChannelData(0)
+        for (let i = 0; i < data.length; i += 1) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / data.length) * Math.PI) * 0.12
+        }
+        const src = audioCtx.createBufferSource()
+        src.buffer = buf
+        const filt = audioCtx.createBiquadFilter()
+        filt.type = 'bandpass'
+        filt.frequency.value = kind === 'ack' ? 1900 : kind === 'walk' ? 1050 : 1350
+        filt.Q.value = 1.4
+        src.connect(filt)
+        filt.connect(audioCtx.destination)
+        src.start(now + offset)
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+  }
+
+  function fmtAgo(ts) {
+    if (!ts) return ''
+    const m = Math.floor(Math.max(0, Date.now() - Number(ts)) / 60000)
+    if (m < 1) return T.justNow
+    if (m < 60) return `${m}m`
+    const h = Math.floor(m / 60)
+    if (h < 24) return `${h}h`
+    return `${Math.floor(h / 24)}d`
+  }
+
+  function fmtDur(ts) {
+    if (!ts) return '<1m'
+    const m = Math.floor(Math.max(0, Date.now() - Number(ts)) / 60000)
+    if (m < 1) return '<1m'
+    if (m < 60) return `${m}m`
+    return `${Math.floor(m / 60)}h${m % 60}m`
+  }
+
+  function moodIcon(mood) {
+    if (mood === 'coffee') return '☕'
+    if (mood === 'nap') return 'zZz'
+    if (mood === 'music') return '♪♫'
+    return '✦'
+  }
+
+  let snapshot = null
+  let currentTab = params.get('tab') === 'list' ? 'list' : 'scene'
+  let selectedKey = null
+  let toastTimer = null
+  const isDemo = params.get('demo') === '1'
+
+  const domBySlot = new Map()
+  const posBySlot = new Map()
+  const walkTimers = new Map()
+  const keyToSlot = new Map()
+
+  function showToast(msg) {
+    const el = $('toast')
+    el.textContent = msg
+    el.classList.add('show')
+    if (toastTimer) clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500)
+  }
+
+  async function req(method, payload) {
+    if (isDemo) return null
+    if (orca?.plugin?.request) return await orca.plugin.request(method, payload)
+    if (orca?.request) return await orca.request(method, payload)
+    return null
+  }
+
+  async function openTarget(item) {
+    playPaperSound('tap')
+    const label = item.chatTitle ? `${item.botName} · ${item.chatTitle}` : item.botName
+    if (isDemo) {
+      showToast(T.jumped(label))
+      return
+    }
+    showToast(T.jumping(label))
+    try {
+      const res = await req('garden.open', {
+        botName: item.botName,
+        chatId: item.chatId || item.homeChatId || null,
+        workspaceId: item.workspaceId || null,
+        key: item.key || undefined
+      })
+      if (res?.snapshot) {
+        snapshot = res.snapshot
+        render()
+      }
+      if (res?.ok) {
+        showToast(res?.movedToViewed ? T.jumpedViewed(label) : T.jumped(label))
+      } else {
+        showToast(T.jumpFail(res?.error || 'not found'))
+      }
+    } catch (err) {
+      showToast(T.jumpFail(err?.message || err))
+    }
+  }
+
+  async function ackItem(key, label) {
+    playPaperSound('ack')
+    try {
+      const res = await req('garden.ack', { key })
+      if (selectedKey === key) selectedKey = null
+      if (res?.snapshot) {
+        snapshot = res.snapshot
+        render()
+      }
+      showToast(T.archived(label))
+    } catch (err) {
+      showToast(T.jumpFail(err?.message || err))
+    }
+  }
+
+  async function clearViewedAll() {
+    playPaperSound('ack')
+    try {
+      const res = await req('garden.clearViewed', {})
+      selectedKey = null
+      if (res?.snapshot) {
+        snapshot = res.snapshot
+        render()
+      }
+      showToast(T.clearedViewed)
+    } catch (err) {
+      showToast(T.jumpFail(err?.message || err))
+    }
+  }
+
+  async function ackAllReviews() {
+    playPaperSound('ack')
+    try {
+      const res = await req('garden.ackAll', {})
+      selectedKey = null
+      if (res?.snapshot) {
+        snapshot = res.snapshot
+        render()
+      }
+      showToast(T.clearedReviews)
+    } catch (err) {
+      showToast(T.jumpFail(err?.message || err))
+    }
+  }
+
+  async function reopenToReview(key, label) {
+    playPaperSound('tap')
+    try {
+      const res = await req('garden.reopen', { key })
+      if (res?.snapshot) {
+        snapshot = res.snapshot
+        render()
+      }
+      showToast(T.reopened(label))
+    } catch (err) {
+      showToast(T.jumpFail(err?.message || err))
+    }
+  }
+
+  function layoutZonePositions(count, box) {
+    const pts = []
+    if (count <= 0) return pts
+    const { x0, x1, y0, y1, maxPerRow } = box
+    const spanX = x1 - x0
+    const rows = Math.max(1, Math.ceil(count / maxPerRow))
+    const rowCounts = []
+    let rem = count
+    for (let r = 0; r < rows; r += 1) {
+      const n = Math.ceil(rem / (rows - r))
+      rowCounts.push(n)
+      rem -= n
+    }
+    for (let r = 0; r < rows; r += 1) {
+      const n = rowCounts[r]
+      const y = rows === 1 ? (y0 + y1) / 2 : y0 + (r / (rows - 1)) * (y1 - y0)
+      for (let c = 0; c < n; c += 1) {
+        const x = x0 + ((c + 0.5) / n) * spanX
+        pts.push({ x, y })
+      }
+    }
+    return pts
+  }
+
+  function spawnWalkPuff(xPct, yPct) {
+    const stage = $('worldStage')
+    if (!stage) return
+    const puff = document.createElement('span')
+    puff.className = 'walk-puff'
+    puff.style.left = `${xPct}%`
+    puff.style.top = `${yPct}%`
+    stage.appendChild(puff)
+    setTimeout(() => puff.remove(), 700)
+  }
+
+  function buildPlacedActors(s) {
+    const raw = [
+      ...(s.reviewQueue || []).map((item) => ({ zone: 'review', item })),
+      ...(s.viewedBench || []).map((item) => ({ zone: 'viewed', item })),
+      ...(s.workingDesk || []).map((item) => ({ zone: 'working', item })),
+      ...(s.idleLounge || []).map((item) => ({ zone: 'idle', item }))
+    ]
+
+    const usedSlots = new Set()
+    const assigned = new Map()
+
+    raw.forEach((entry, idx) => {
+      const k = entry.item.key
+      if (k && keyToSlot.has(k)) {
+        const prevSlot = keyToSlot.get(k)
+        if (!usedSlots.has(prevSlot)) {
+          usedSlots.add(prevSlot)
+          assigned.set(idx, prevSlot)
+        }
+      }
+    })
+
+    raw.forEach((entry, idx) => {
+      if (assigned.has(idx)) return
+      const bot = entry.item.botName
+      let n = 0
+      while (usedSlots.has(`bot:${bot}:${n}`)) n += 1
+      const slotId = `bot:${bot}:${n}`
+      usedSlots.add(slotId)
+      assigned.set(idx, slotId)
+      if (entry.item.key) keyToSlot.set(entry.item.key, slotId)
+    })
+
+    const byZone = { review: [], viewed: [], working: [], idle: [] }
+    raw.forEach((entry, idx) => {
+      byZone[entry.zone].push({ ...entry, slotId: assigned.get(idx) })
+    })
+
+    const narrow = window.innerWidth < 540
+    const boxes = {
+      review:  { x0: 8,  x1: 48, y0: 21, y1: 30, maxPerRow: narrow ? 2 : 3 },
+      viewed:  { x0: 54, x1: 94, y0: 21, y1: 30, maxPerRow: narrow ? 2 : 3 },
+      working: { x0: 22, x1: 86, y0: 54, y1: 63, maxPerRow: narrow ? 3 : 4 },
+      idle:    { x0: 8,  x1: 90, y0: 81, y1: 96, maxPerRow: 4 }
+    }
+
+    const placed = []
+    for (const z of ['review', 'viewed', 'working', 'idle']) {
+      const list = byZone[z]
+      const pts = layoutZonePositions(list.length, boxes[z])
+      list.forEach((entry, i) => {
+        placed.push({ slotId: entry.slotId, zone: z, item: entry.item, x: pts[i].x, y: pts[i].y })
+      })
+    }
+    return placed
+  }
+
+  function renderActorContent(el, zone, item, isWalking) {
+    const isDecision = zone === 'review' && item.reason === 'needs_decision'
+    const isSelected = Boolean(selectedKey && selectedKey === item.key)
+    const isActiveWs = Boolean(item.isActiveChat || item.isActiveWorkspace)
+
+    el.setAttribute('data-zone', zone)
+    el.setAttribute('data-decision', isDecision ? '1' : '0')
+    el.classList.toggle('selected', isSelected)
+    el.classList.toggle('is-active-ws', isActiveWs)
+
+    let tagCls = 'tag-idle'
+    let tagTxt = moodIcon(item.slackMood)
+    if (isWalking) {
+      tagCls = 'tag-walking'
+      tagTxt = zone === 'review' ? T.walkReview : zone === 'viewed' ? T.walkViewed : zone === 'working' ? T.walkWork : T.walkIdle
+    } else if (zone === 'review') {
+      tagCls = isDecision ? 'tag-decision' : 'tag-review'
+      tagTxt = isDecision ? T.tagDecision : T.tagReview
+    } else if (zone === 'viewed') {
+      tagCls = 'tag-viewed'
+      tagTxt = T.tagViewed
+    } else if (zone === 'working') {
+      const diffMin = Math.floor(Math.max(0, Date.now() - (item.startedAt || Date.now())) / 60000)
+      tagCls = diffMin >= 12 ? 'tag-working warn' : 'tag-working'
+      tagTxt = `⚡ ${fmtDur(item.startedAt)}`
+    }
+
+    const showQuickCheck = (zone === 'review' && !isDecision) || zone === 'viewed'
+    const quickBtnHtml = showQuickCheck
+      ? `<button class="quick-check" data-ack="${esc(item.key)}" data-label="${esc(item.botName + ' · ' + (item.chatTitle || ''))}" title="${esc(T.ackTitle)}">✓</button>`
+      : ''
+
+    const confettiHtml =
+      zone === 'working' && !isWalking
+        ? `<div class="work-confetti"><span class="c-bit"></span><span class="c-bit"></span><span class="c-bit"></span></div>`
+        : ''
+
+    const subHtml =
+      zone === 'working' && item.subWorkers && item.subWorkers.length
+        ? `<div class="sub-helper-mini" title="${esc(item.subWorkers[0].name)}"><img src="${HELPER_SPRITE}" alt="" /></div>`
+        : ''
+
+    const displayChat = item.chatTitle === 'Home' ? T.homeChat : (item.chatTitle || T.homeChat)
+    const subLine = zone === 'idle' ? '' : `<div class="plate-chat">${esc(displayChat)}</div>`
+
+    el.innerHTML = `
+      <div class="actor-inner">
+        <span class="actor-tag ${tagCls}">${tagTxt}</span>
+        ${quickBtnHtml}
+        <div class="sprite-stage">
+          ${confettiHtml}
+          <div class="sprite-flip">
+            <img class="standee-img" src="${spriteFor(item.botName)}" alt="${esc(item.botName)}" />
+          </div>
+          ${subHtml}
+          <div class="cast-shadow"></div>
+        </div>
+        <div class="actor-plate">
+          <div class="plate-bot">${esc(item.botName)}</div>
+          ${subLine}
+        </div>
+      </div>
+    `
+
+    el.title =
+      zone === 'review'
+        ? `${item.botName} · ${displayChat}\n${item.summary || ''}\n${T.tipReview}`
+        : zone === 'viewed'
+          ? `${item.botName} · ${displayChat}\n${item.summary || ''}\n${T.tipViewed}`
+          : zone === 'working'
+            ? `${item.botName} · ${displayChat}\n${item.taskSnippet || ''}\n${T.tipWork}`
+            : `${item.botName}\n${item.specialty || ''}\n${T.tipIdle}`
+
+    const ackBtn = el.querySelector('.quick-check')
+    if (ackBtn) {
+      ackBtn.addEventListener('click', (e) => {
+        e.stopPropagation()
+        void ackItem(ackBtn.getAttribute('data-ack'), ackBtn.getAttribute('data-label') || '')
+      })
+    }
+
+    el.onclick = () => {
+      selectedKey = item.key
+      renderNoteSheet()
+      void openTarget(item)
+    }
+  }
+
+  function renderWorld(s) {
+    const reviews = s.reviewQueue || []
+    const viewed = s.viewedBench || []
+    const working = s.workingDesk || []
+    const idle = s.idleLounge || []
+
+    $('zCntReview').textContent = String(reviews.length)
+    $('zCntViewed').textContent = String(viewed.length)
+    $('zCntWork').textContent = String(working.length)
+    $('zCntIdle').textContent = String(idle.length)
+
+    $('btnAckAllReview').style.display = reviews.some((r) => r.reason !== 'needs_decision') ? 'inline-block' : 'none'
+    $('btnClearViewed').style.display = viewed.length > 0 ? 'inline-block' : 'none'
+
+    const emptyParts = []
+    if (reviews.length === 0) emptyParts.push(`<div class="zone-empty-hint" style="left:27%;top:22%">${T.emptyReview}</div>`)
+    if (viewed.length === 0) emptyParts.push(`<div class="zone-empty-hint" style="left:73%;top:22%">${T.emptyViewed}</div>`)
+    if (working.length === 0) emptyParts.push(`<div class="zone-empty-hint" style="left:50%;top:55%">${T.emptyWork}</div>`)
+    if (idle.length === 0) emptyParts.push(`<div class="zone-empty-hint" style="left:50%;top:85%">${T.emptyIdle}</div>`)
+    $('emptyHints').innerHTML = emptyParts.join('')
+
+    const placed = buildPlacedActors(s)
+    const activeSlots = new Set(placed.map((p) => p.slotId))
+    const layer = $('actorLayer')
+
+    for (const [slotId, el] of domBySlot.entries()) {
+      if (!activeSlots.has(slotId)) {
+        el.remove()
+        domBySlot.delete(slotId)
+        posBySlot.delete(slotId)
+        if (walkTimers.has(slotId)) {
+          clearTimeout(walkTimers.get(slotId))
+          walkTimers.delete(slotId)
+        }
+      }
+    }
+
+    let anyWalked = false
+    for (const p of placed) {
+      let el = domBySlot.get(p.slotId)
+      const prev = posBySlot.get(p.slotId)
+      const isNew = !el
+
+      if (!el) {
+        el = document.createElement('div')
+        el.className = 'map-actor'
+        el.dataset.slotId = p.slotId
+        el.style.left = `${p.x}%`
+        el.style.top = `${p.y}%`
+        layer.appendChild(el)
+        domBySlot.set(p.slotId, el)
+      }
+
+      el.style.zIndex = String(Math.round(p.y * 10))
+
+      const dx = prev ? p.x - prev.x : 0
+      const dy = prev ? p.y - prev.y : 0
+      const dist = Math.hypot(dx, dy)
+      const shouldWalk = !isNew && (dist > 4 || (prev && prev.zone !== p.zone))
+
+      if (shouldWalk) {
+        anyWalked = true
+        const durMs = Math.max(850, Math.min(1650, Math.round(650 + dist * 16)))
+        el.style.transitionDuration = `${durMs}ms, ${durMs}ms`
+        el.setAttribute('data-facing', dx < -1 ? 'left' : 'right')
+        el.classList.add('is-walking')
+        renderActorContent(el, p.zone, p.item, true)
+
+        spawnWalkPuff(prev.x, prev.y)
+        setTimeout(() => spawnWalkPuff((prev.x + p.x) / 2, (prev.y + p.y) / 2), Math.round(durMs * 0.45))
+
+        requestAnimationFrame(() => {
+          el.style.left = `${p.x}%`
+          el.style.top = `${p.y}%`
+        })
+
+        if (walkTimers.has(p.slotId)) clearTimeout(walkTimers.get(p.slotId))
+        const capturedItem = p.item
+        const capturedZone = p.zone
+        walkTimers.set(
+          p.slotId,
+          setTimeout(() => {
+            el.classList.remove('is-walking')
+            el.setAttribute('data-facing', 'right')
+            renderActorContent(el, capturedZone, capturedItem, false)
+            walkTimers.delete(p.slotId)
+          }, durMs + 40)
+        )
+      } else {
+        const stillWalking = walkTimers.has(p.slotId)
+        if (!stillWalking) {
+          el.style.left = `${p.x}%`
+          el.style.top = `${p.y}%`
+        }
+        renderActorContent(el, p.zone, p.item, stillWalking)
+      }
+
+      posBySlot.set(p.slotId, { x: p.x, y: p.y, zone: p.zone })
+    }
+
+    if (anyWalked) playPaperSound('walk')
+    renderNoteSheet()
+  }
+
+  function findSelectedEntry() {
+    if (!snapshot || !selectedKey) return null
+    for (const [zone, arr] of [
+      ['review', snapshot.reviewQueue || []],
+      ['viewed', snapshot.viewedBench || []],
+      ['working', snapshot.workingDesk || []],
+      ['idle', snapshot.idleLounge || []]
+    ]) {
+      const hit = arr.find((x) => x.key === selectedKey)
+      if (hit) return { zone, item: hit }
+    }
+    return null
+  }
+
+  function renderNoteSheet() {
+    const host = $('noteHost')
+    const found = findSelectedEntry()
+    if (!found) {
+      host.innerHTML = ''
+      return
+    }
+    const { zone, item } = found
+    const zoneLabel =
+      zone === 'review'
+        ? item.reason === 'needs_decision'
+          ? T.sheetDecision
+          : T.sheetReview
+        : zone === 'viewed'
+          ? T.sheetViewed
+          : zone === 'working'
+            ? T.sheetWork(fmtDur(item.startedAt))
+            : T.sheetIdle
+    const bodyText = item.summary || item.taskSnippet || item.specialty || T.btnJump
+    const displayChat = item.chatTitle === 'Home' ? T.homeChat : (item.chatTitle || T.homeChat)
+    const titleText = zone === 'idle' ? `${item.botName} · ${T.homeChat}` : `${item.botName} · ${displayChat}`
+
+    host.innerHTML = `
+      <div class="note-sheet">
+        <div class="sheet-head">
+          <div class="sheet-avatar"><img src="${spriteFor(item.botName)}" alt="" /></div>
+          <div class="sheet-meta">
+            <div class="sheet-title">${esc(titleText)}</div>
+            <div class="sheet-sub">${zoneLabel}</div>
+          </div>
+          <button class="sheet-close" id="closeSheetBtn">✕</button>
+        </div>
+        <div class="sheet-body">${esc(bodyText)}</div>
+        <div class="sheet-actions">
+          <button class="btn-paper btn-jump" id="sheetJumpBtn" type="button">${T.btnJump}</button>
+          ${zone === 'viewed' ? `<button class="btn-paper btn-reopen" id="sheetReopenBtn" type="button">${T.btnReopen}</button>` : ''}
+          ${(zone === 'review' && item.reason !== 'needs_decision') || zone === 'viewed' ? `<button class="btn-paper btn-archive" id="sheetAckBtn" type="button">${T.btnArchive}</button>` : ''}
+        </div>
+      </div>
+    `
+
+    $('closeSheetBtn').onclick = () => {
+      selectedKey = null
+      renderNoteSheet()
+      if (snapshot) renderWorld(snapshot)
+    }
+    $('sheetJumpBtn').onclick = () => void openTarget(item)
+    const reBtn = $('sheetReopenBtn')
+    if (reBtn) reBtn.onclick = () => void reopenToReview(item.key, `${item.botName} · ${displayChat}`)
+    const ackBtn = $('sheetAckBtn')
+    if (ackBtn) ackBtn.onclick = () => void ackItem(item.key, `${item.botName} · ${displayChat}`)
+  }
+
+  function renderList(s) {
+    const reviews = s.reviewQueue || []
+    const viewed = s.viewedBench || []
+    const working = s.workingDesk || []
+    const cleared = s.recentCleared || []
+
+    const card = (cls, item, timeTxt, actionHtml) => {
+      const displayChat = item.chatTitle === 'Home' ? T.homeChat : (item.chatTitle || T.homeChat)
+      return `
+        <div class="list-card ${cls}" data-list-key="${esc(item.key)}">
+          <div class="list-avatar"><img src="${spriteFor(item.botName)}" alt="" /></div>
+          <div class="list-main">
+            <div class="list-top">
+              <span class="list-bot">${esc(item.botName)}</span>
+              <span class="list-chat">· ${esc(displayChat)}</span>
+              <span class="list-time">${timeTxt}</span>
+            </div>
+            <div class="list-snip">${esc(item.summary || item.taskSnippet || '')}</div>
+          </div>
+          ${actionHtml}
+        </div>
+      `
+    }
+
+    const allByKey = new Map()
+    for (const x of [...reviews, ...viewed, ...working, ...cleared]) allByKey.set(x.key, x)
+
+    $('listRoot').innerHTML = `
+      <div class="list-section">
+        <div class="list-sec-head">
+          <span>${T.secReview(reviews.length)}</span>
+          ${reviews.some((r) => r.reason !== 'needs_decision') ? `<button class="paper-btn" id="lAckAll">${T.ackAll}</button>` : ''}
+        </div>
+        ${
+          reviews.length
+            ? reviews
+                .map((r) =>
+                  card(
+                    'c-review',
+                    r,
+                    fmtAgo(r.reviewSinceAt),
+                    r.reason !== 'needs_decision'
+                      ? `<button class="paper-btn" data-ack="${esc(r.key)}" data-label="${esc(r.botName + ' · ' + r.chatTitle)}">${T.lArchive}</button>`
+                      : ''
+                  )
+                )
+                .join('')
+            : `<div style="padding:6px 4px;color:var(--ink-3)">${T.noReview}</div>`
+        }
+      </div>
+      <div class="list-section">
+        <div class="list-sec-head">
+          <span>${T.secViewed(viewed.length)}</span>
+          ${viewed.length ? `<button class="paper-btn" id="lClearViewed">${T.lClearViewed}</button>` : ''}
+        </div>
+        ${
+          viewed.length
+            ? viewed
+                .map((v) =>
+                  card(
+                    'c-viewed',
+                    v,
+                    fmtAgo(v.viewedAt),
+                    `<button class="paper-btn" data-reopen="${esc(v.key)}" data-label="${esc(v.botName + ' · ' + v.chatTitle)}">${T.lReopen}</button>
+                     <button class="paper-btn" data-ack="${esc(v.key)}" data-label="${esc(v.botName + ' · ' + v.chatTitle)}">${T.lArchive}</button>`
+                  )
+                )
+                .join('')
+            : `<div style="padding:6px 4px;color:var(--ink-3)">${T.noViewed}</div>`
+        }
+      </div>
+      <div class="list-section">
+        <div class="list-sec-head"><span>${T.secWork(working.length)}</span></div>
+        ${
+          working.length
+            ? working.map((w) => card('c-work', w, fmtDur(w.startedAt), '')).join('')
+            : `<div style="padding:6px 4px;color:var(--ink-3)">${T.noWork}</div>`
+        }
+      </div>
+      <div class="list-section">
+        <div class="list-sec-head"><span>${T.secCleared}</span></div>
+        ${
+          cleared.length
+            ? cleared
+                .map((c) =>
+                  card(
+                    'c-cleared',
+                    c,
+                    fmtAgo(c.updatedAt),
+                    `<button class="paper-btn" data-reopen="${esc(c.key)}" data-label="${esc(c.botName + ' · ' + c.chatTitle)}">${T.lAgain}</button>`
+                  )
+                )
+                .join('')
+            : `<div style="padding:6px 4px;color:var(--ink-3)">${T.noCleared}</div>`
+        }
+      </div>
+    `
+
+    const lr = $('listRoot')
+    const lAckAll = $('lAckAll')
+    if (lAckAll) lAckAll.onclick = () => void ackAllReviews()
+    const lClearViewed = $('lClearViewed')
+    if (lClearViewed) lClearViewed.onclick = () => void clearViewedAll()
+
+    lr.querySelectorAll('[data-ack]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation()
+        void ackItem(b.getAttribute('data-ack'), b.getAttribute('data-label') || '')
+      })
+    })
+    lr.querySelectorAll('[data-reopen]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation()
+        void reopenToReview(b.getAttribute('data-reopen'), b.getAttribute('data-label') || '')
+      })
+    })
+    lr.querySelectorAll('[data-list-key]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const item = allByKey.get(el.getAttribute('data-list-key'))
+        if (item) void openTarget(item)
+      })
+    })
+  }
+
+  function render() {
+    if (!snapshot) return
+    $('cntReview').textContent = String(snapshot.counts?.review ?? 0)
+    $('cntViewed').textContent = String(snapshot.counts?.viewed ?? 0)
+    $('cntWork').textContent = String(snapshot.counts?.working ?? 0)
+    $('cntIdle').textContent = String(snapshot.counts?.idleBots ?? 0)
+
+    const t = new Date(snapshot.updatedAt || Date.now())
+    $('clockText').textContent = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}`
+
+    $('tabScene').classList.toggle('active', currentTab === 'scene')
+    $('tabList').classList.toggle('active', currentTab === 'list')
+
+    if (currentTab === 'scene') {
+      $('sceneRoot').style.display = 'block'
+      $('listRoot').style.display = 'none'
+      renderWorld(snapshot)
+    } else {
+      $('sceneRoot').style.display = 'none'
+      $('listRoot').style.display = 'block'
+      renderList(snapshot)
+    }
+  }
+
+  async function loadSnapshot(force = false, retryCount = 0) {
+    if (isDemo) return
+    const btn = $('refreshBtn')
+    btn.classList.add('spinning')
+    try {
+      const snap = await req('garden.getSnapshot', { force })
+      if (snap) {
+        snapshot = snap
+        render()
+      }
+    } catch {
+      if (retryCount < 4) {
+        setTimeout(() => void loadSnapshot(false, retryCount + 1), 900)
+      } else {
+        $('clockText').textContent = T.reconnecting
+      }
+    } finally {
+      setTimeout(() => btn.classList.remove('spinning'), 260)
+    }
+  }
+
+  $('btnAckAllReview').onclick = () => void ackAllReviews()
+  $('btnClearViewed').onclick = () => void clearViewedAll()
+  $('refreshBtn').onclick = () => void loadSnapshot(true)
+  $('soundBtn').onclick = () => {
+    soundOn = !soundOn
+    const btn = $('soundBtn')
+    btn.textContent = soundOn ? '🔊' : '🔇'
+    btn.classList.toggle('active-sound', soundOn)
+    if (soundOn) {
+      playPaperSound('walk')
+      showToast(T.soundOn)
+    } else {
+      showToast(T.soundOff)
+    }
+  }
+
+  $('tabScene').onclick = () => {
+    currentTab = 'scene'
+    render()
+  }
+  $('tabList').onclick = () => {
+    currentTab = 'list'
+    render()
+  }
+
+  let resizeTimer = null
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(() => {
+      if (snapshot && currentTab === 'scene') renderWorld(snapshot)
+    }, 150)
+  })
+
+  function applyTheme(th) {
+    const isDark =
+      th === 'dark' ||
+      (typeof th === 'object' && (th?.colorScheme === 'dark' || th?.mode === 'dark'))
+    document.documentElement.classList.toggle('dark', Boolean(isDark))
+  }
+  if (orca?.theme) applyTheme(orca.theme)
+  if (orca?.on) orca.on('theme', (t) => applyTheme(t))
+  if (orca?.plugin?.on) {
+    orca.plugin.on('garden.snapshot', (snap) => {
+      if (snap) {
+        snapshot = snap
+        render()
+      }
+    })
+  } else if (orca?.on) {
+    orca.on('garden.snapshot', (snap) => {
+      if (snap) {
+        snapshot = snap
+        render()
+      }
+    })
+  }
+
+  // Optional synthetic demo mode (?demo=1) for documentation / preview screenshots (zero real user data)
+  if (isDemo) {
+    const now = Date.now()
+    snapshot = {
+      updatedAt: now,
+      reviewQueue: [
+        {
+          key: 'demo:1',
+          botName: 'Creative Ad',
+          chatTitle: 'Launch visuals',
+          reason: 'needs_decision',
+          summary: 'Three poster directions are ready — pick Option A (editorial) or Option B (minimal) to proceed.',
+          reviewSinceAt: now - 3 * 60 * 1000
+        },
+        {
+          key: 'demo:2',
+          botName: 'Content Editor',
+          chatTitle: 'Weekly newsletter',
+          reason: 'completed_unread',
+          summary: 'Drafted the 1,200-word issue with 3 headline variants and fact-checked all links.',
+          reviewSinceAt: now - 9 * 60 * 1000
+        }
+      ],
+      viewedBench: [
+        {
+          key: 'demo:3',
+          botName: 'Ops Manager',
+          chatTitle: 'Release checklist',
+          summary: 'All 6 launch steps verified. Ready whenever you give the green light.',
+          viewedAt: now - 90 * 1000
+        }
+      ],
+      workingDesk: [
+        {
+          key: 'demo:4',
+          botName: 'Advisor',
+          chatTitle: 'Architecture review',
+          taskSnippet: 'Comparing caching strategies and writing migration notes…',
+          startedAt: now - 4 * 60 * 1000,
+          subWorkers: []
+        },
+        {
+          key: 'demo:5',
+          botName: 'Video Editor',
+          chatTitle: 'Product teaser cut',
+          taskSnippet: 'Rendering 60s highlight reel and syncing captions…',
+          startedAt: now - 7 * 60 * 1000,
+          subWorkers: [{ workspaceId: 'demo-sub', name: 'render-worker' }]
+        },
+        {
+          key: 'demo:6',
+          botName: 'Web DevOps',
+          chatTitle: 'CI pipeline fix',
+          taskSnippet: 'Running integration suite and verifying build artifacts…',
+          startedAt: now - 2 * 60 * 1000,
+          subWorkers: []
+        }
+      ],
+      idleLounge: [
+        { key: 'idle:ceo', botName: 'Founder CEO', slackMood: 'coffee', specialty: 'Business & metrics' },
+        { key: 'idle:live', botName: 'Live Host', slackMood: 'music', specialty: 'Livestream scripts' },
+        { key: 'idle:story', botName: 'Storyteller', slackMood: 'book', specialty: 'Illustrated stories' },
+        { key: 'idle:client', botName: 'Client Partner', slackMood: 'nap', specialty: 'Customer follow-ups' }
+      ],
+      recentCleared: [
+        {
+          key: 'demo:7',
+          botName: 'Founder CEO',
+          chatTitle: 'Monthly P&L summary',
+          summary: 'Reconciled April numbers and exported the clean PDF report.',
+          updatedAt: now - 42 * 60 * 1000
+        }
+      ],
+      counts: { review: 2, decision: 1, viewed: 1, working: 3, idleBots: 4, totalBots: 10 },
+      error: null
+    }
+    if (params.get('select') === '1') selectedKey = 'demo:2'
+    render()
+  } else {
+    void loadSnapshot(false)
+  }
+})()
+</script>
+</body>
+</html>
