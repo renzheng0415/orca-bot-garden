@@ -1417,6 +1417,19 @@
       })
     }
 
+    const subEl = el.querySelector('.sub-helper-mini')
+    if (subEl && item.subWorkers?.[0]?.workspaceId) {
+      subEl.addEventListener('click', (e) => {
+        e.stopPropagation()
+        void openTarget({
+          botName: item.botName,
+          chatId: null,
+          workspaceId: item.subWorkers[0].workspaceId,
+          chatTitle: item.subWorkers[0].name
+        })
+      })
+    }
+
     el.onclick = () => {
       selectedKey = item.key
       renderNoteSheet()

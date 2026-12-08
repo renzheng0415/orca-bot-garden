@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "bot-garden",
   "name": "Bot Garden",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A handcrafted papercraft diorama garden for your Orca bots: track unread finished chats, reviewed memos, live workshops, and sunny picnic idle bots in one animated scene with 1-click jump to exact conversations.",
   "author": {
     "name": "renzheng0415",

@@ -229,6 +229,8 @@ export default function activate(orca) {
 
     const botWorktreeMap = new Map()
     const botSubWorkers = new Map()
+    // Map active non-bot worktree agents by normalized taskTitle so dispatched workers link directly to their workspace!
+    const workingWorkspaceByTitle = new Map()
     let activeWorkspaceId = null
     let activeBotName = null
 
@@ -247,6 +249,17 @@ export default function activate(orca) {
       if (w.isActive) {
         activeWorkspaceId = w.worktreeId || activeWorkspaceId
         if (w.bot) activeBotName = w.bot
+      }
+      if (Array.isArray(w.agents)) {
+        for (const a of w.agents) {
+          if (a?.taskTitle && (a.state === 'working' || a.mainAgent?.state === 'working')) {
+            workingWorkspaceByTitle.set(String(a.taskTitle).trim(), {
+              workspaceId: w.worktreeId,
+              agentType: a.agentType || 'worker',
+              startedAt: Number(a.mainAgent?.stateStartedAt || a.stateStartedAt || a.updatedAt || now)
+            })
+          }
+        }
       }
       if (w.bot && w.botHome) {
         botWorktreeMap.set(w.bot, w)
@@ -268,7 +281,7 @@ export default function activate(orca) {
       }
     }
 
-    const shouldFetchItems = now - itemsCacheAt > 30_000 || cachedItemsByBot.size === 0
+    const shouldFetchItems = now - itemsCacheAt > 10_000 || cachedItemsByBot.size === 0
     const perBotExtra = await Promise.all(
       bots.map(async (b) => {
         const chatsP = runOrcaJson(['bot', 'chats', '--bot', b.name, '--json']).catch(() => ({ chats: [] }))
@@ -339,10 +352,40 @@ export default function activate(orca) {
       let attachedSubs = false
 
       const openItems = itemsByBot.get(botName) || []
+      // Track live dispatched workers from open items (per chat + fallback bot-level)
+      const activeDispatchesByChat = new Map()
+      const unattachedItemDispatches = []
+
       for (const it of openItems) {
         const st = String(it?.status || '').toLowerCase()
+        const itemChatId = it?.chat?.id || it?.chatId || it?.chat_id || null
+
+        // Collect any actively working dispatched workers linked to this item!
+        const links = Array.isArray(it?.links) ? it.links : []
+        for (const lk of links) {
+          const lkState = String(lk?.state || '').toLowerCase()
+          if (lk?.kind === 'dispatch' && (lkState === 'working' || lkState === 'running')) {
+            const matchedWt = lk?.title ? workingWorkspaceByTitle.get(String(lk.title).trim()) : null
+            const subInfo = {
+              workspaceId: matchedWt?.workspaceId || workspaceId,
+              name: cleanText(it?.title || lk?.title || 'Sub-worker', 30),
+              status: 'working',
+              agentType: lk?.agent || matchedWt?.agentType || 'worker',
+              summary: cleanText(lk?.title || it?.description || '', 60),
+              startedAt: Number(lk?.startedAt || matchedWt?.startedAt || now),
+              itemTitle: cleanText(it?.title || '', 26)
+            }
+            if (itemChatId) {
+              const arr = activeDispatchesByChat.get(itemChatId) || []
+              arr.push(subInfo)
+              activeDispatchesByChat.set(itemChatId, arr)
+            } else {
+              unattachedItemDispatches.push(subInfo)
+            }
+          }
+        }
+
         if (st === 'needs-you' || st === 'needs_you') {
-          const itemChatId = it?.chatId || it?.chat_id || null
           const question = cleanText(it?.question?.text || it?.ask || it?.lastComment || it?.title || '', 120)
           reviewQueue.push({
             key: `item:${botName}:${it.number ?? it.id}`,
@@ -378,11 +421,13 @@ export default function activate(orca) {
         const replyHash = hashText(replyRaw)
         const promptHash = hashText(promptRaw)
 
+        const chatDispatches = activeDispatchesByChat.get(chatId) || []
+        const hasLiveDispatch = chatDispatches.length > 0
         const childrenRunning =
           Array.isArray(live?.children) && live.children.some((ch) => ch?.state === 'working' || ch?.status === 'working')
         const rawLiveState = String(live?.state || live?.mainAgent?.state || live?.activity?.status || '').toLowerCase()
         let rawState = 'idle'
-        if (rawLiveState === 'working' || childrenRunning) {
+        if (rawLiveState === 'working' || childrenRunning || hasLiveDispatch) {
           rawState = 'working'
         } else if (rawLiveState === 'needs_permission' || rawLiveState === 'waiting') {
           rawState = 'needs_permission'
@@ -513,23 +558,30 @@ export default function activate(orca) {
           lastSeenAt: now
         }
 
-        const chatTitle = deriveChatTitle(chat.title, promptRaw, Boolean(chat.home))
+        let chatTitle = deriveChatTitle(chat.title, promptRaw, Boolean(chat.home))
+        if (hasLiveDispatch && chatDispatches[0]?.itemTitle && (/^https?:\/\//i.test(chat.title || '') || chatTitle === 'Home')) {
+          chatTitle = chatDispatches[0].itemTitle
+        }
         const agentType = live?.agentType || b.agent || 'agent'
 
         if (nextBucket === 'working') {
-          const attached = !attachedSubs && subsForBot.length > 0 ? subsForBot : []
-          if (attached.length > 0) attachedSubs = true
+          const extraSubs = !attachedSubs && subsForBot.length > 0 ? subsForBot : []
+          if (extraSubs.length > 0) attachedSubs = true
+          const combinedSubs = [...chatDispatches, ...extraSubs]
+          const dispatchStarted = hasLiveDispatch ? chatDispatches[0].startedAt : 0
           workingDesk.push({
             key,
             botName,
             chatId,
             workspaceId,
             chatTitle,
-            taskSnippet: promptClean || replyClean || '',
-            startedAt: Number(live?.mainAgent?.stateStartedAt || live?.stateStartedAt || updatedAt || now),
+            taskSnippet: (hasLiveDispatch ? chatDispatches[0].summary : '') || promptClean || replyClean || '',
+            startedAt: Number(
+              dispatchStarted || live?.mainAgent?.stateStartedAt || live?.stateStartedAt || updatedAt || now
+            ),
             agentType,
             isActiveChat: isCurrentlyActiveWorkspace && Boolean(chat.home),
-            subWorkers: attached
+            subWorkers: combinedSubs
           })
           botActivePresence += 1
         } else if (nextBucket === 'review') {
@@ -575,18 +627,19 @@ export default function activate(orca) {
         }
       }
 
-      if (!attachedSubs && subsForBot.length > 0) {
+      const fallbackSubs = [...unattachedItemDispatches, ...(!attachedSubs ? subsForBot : [])]
+      if (fallbackSubs.length > 0) {
         workingDesk.push({
           key: `subworker::${botName}`,
           botName,
           chatId: homeChatId,
           workspaceId,
-          chatTitle: subsForBot[0].name,
-          taskSnippet: subsForBot.map((s) => s.name).join(', '),
-          startedAt: now,
+          chatTitle: fallbackSubs[0].name,
+          taskSnippet: fallbackSubs.map((s) => s.summary || s.name).join(', '),
+          startedAt: Number(fallbackSubs[0].startedAt || now),
           agentType: b.agent || 'agent',
           isActiveChat: false,
-          subWorkers: subsForBot
+          subWorkers: fallbackSubs
         })
         botActivePresence += 1
       }
@@ -844,7 +897,10 @@ export default function activate(orca) {
 
   for (const ev of ['agent.status.changed', 'workspace.changed', 'workspace.created', 'workspace.removed']) {
     try {
-      const sub = orca.events.on(ev, () => scheduleRefresh())
+      const sub = orca.events.on(ev, () => {
+        if (ev === 'agent.status.changed') itemsCacheAt = 0
+        scheduleRefresh()
+      })
       if (sub) subs.push(sub)
     } catch {
       // ignore
