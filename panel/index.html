@@ -227,19 +227,20 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding: 9px 9px 26px;
+    container-type: size;
   }
   main::-webkit-scrollbar { width: 5px; }
   main::-webkit-scrollbar-thumb { background: var(--cut-edge-soft); border-radius: 99px; }
 
   .world-shell {
-    max-width: 680px;
+    max-width: min(680px, calc(max(100cqh, 600px) * 3 / 4.25));
     margin: 0 auto;
   }
   .world-stage {
     position: relative;
     width: 100%;
     aspect-ratio: 3 / 4.25;
-    min-height: min(650px, calc(100vh - 116px));
+    min-height: min(650px, 100cqh);
     border-radius: 14px;
     overflow: hidden;
     border: 2px solid var(--cut-edge);
@@ -251,9 +252,10 @@
     perspective: 1000px;
   }
   @media (min-width: 600px) {
+    .world-shell { max-width: min(680px, calc(max(100cqh, 600px) * 3 / 3.85)); }
     .world-stage {
       aspect-ratio: 3 / 3.85;
-      min-height: 640px;
+      min-height: min(640px, 100cqh);
     }
   }
 
