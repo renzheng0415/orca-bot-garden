@@ -9,7 +9,9 @@
    * Bot Garden — Handcrafted Papercraft Diorama UI
    * Four sunlit zones in one continuous village park scene, with animated paper standees walking across zones.
    */
-  :root {
+  /* The garden scene looks the same in both themes, so it keeps the light palette. */
+  :root,
+  html.dark .world-stage {
     --paper-bg: #f3ecde;
     --paper-card: #fbf6ea;
     --paper-card-2: #f4ecdc;
@@ -242,6 +244,7 @@
     min-height: min(650px, calc(100vh - 116px));
     border-radius: 14px;
     overflow: hidden;
+    color: var(--ink);
     border: 2px solid var(--cut-edge);
     box-shadow:
       inset 0 0 0 2px rgba(255, 250, 238, 0.52),
